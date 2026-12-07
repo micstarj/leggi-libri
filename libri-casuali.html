@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Che libro leggo?</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--tx:#1d1d1f;--mu:#6b6b70;--ac:#2f6fed;--ac2:#fff;--bd:#e3e0d8;--rec:#c47f00}
+@media (prefers-color-scheme:dark){:root{--bg:#141417;--card:#1f1f24;--tx:#f2f2f4;--mu:#9a9aa3;--ac:#6b9bff;--ac2:#0b1630;--bd:#33333a;--rec:#ffb938}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:8px 0 4px}
+p.s{color:var(--mu);margin:0 0 16px;font-size:15px}
+.g{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.g button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:9px 14px;border-radius:999px;font-size:15px;cursor:pointer}
+.g button.on{background:var(--ac);color:var(--ac2);border-color:var(--ac);font-weight:600}
+label.o{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:16px;color:var(--mu)}
+.r{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:26px 20px;text-align:center;min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.r .t{font-size:24px;font-weight:700;line-height:1.25}
+.r .a{font-size:18px;color:var(--mu)}
+.r .k{font-size:13px;color:var(--ac);text-transform:uppercase;letter-spacing:.08em}
+.r .h{font-size:15px;font-style:italic}
+.b{display:inline-block;align-self:center;font-size:13px;font-weight:700;color:var(--rec);border:1px solid var(--rec);border-radius:999px;padding:3px 10px}
+.go{width:100%;margin-top:16px;border:0;background:var(--ac);color:var(--ac2);font-size:18px;font-weight:700;padding:16px;border-radius:16px;cursor:pointer}
+.lk{display:block;text-align:center;margin-top:14px;color:var(--ac);font-size:16px;text-decoration:none;visibility:hidden}
+.lk.v{visibility:visible}
+details{margin-top:28px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px 16px}
+summary{font-weight:700;font-size:17px;cursor:pointer}
+input[type=text],select{width:100%;font-size:16px;padding:11px;margin-top:8px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.add{width:100%;margin-top:10px;border:0;background:var(--ac);color:var(--ac2);font-size:16px;font-weight:700;padding:12px;border-radius:12px;cursor:pointer}
+.li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd);font-size:15px}
+.li span{flex:1}.li small{color:var(--mu)}
+.li button{border:0;background:none;color:#d33;font-size:20px;cursor:pointer;padding:4px 8px}
+.n{text-align:center;color:var(--mu);font-size:13px;margin-top:14px}
+.rs{margin-top:14px;width:100%;border:1px solid var(--bd);background:none;color:var(--mu);padding:10px;border-radius:12px;font-size:14px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>Che libro leggo?</h1>
+<p class="s">Scegli una categoria o scrivi un argomento, poi premi il pulsante.</p>
+<input type="text" id="q" placeholder="Scrivi un argomento, es. ansia, motivazione, soldi" style="margin:0 0 14px">
+<div class="g" id="g"></div>
+<label class="o"><input type="checkbox" id="onlyRec"> Solo libri consigliati</label>
+<div class="r" id="r"><div class="a">Premi “Consigliami un libro”</div></div>
+<button class="go" id="go">Consigliami un libro</button>
+<a class="lk" id="lk" href="#" target="_blank" rel="noopener">Cercalo online ↗</a>
+<div class="n" id="n"></div>
+
+<details>
+<summary>Aggiungi o elimina libri</summary>
+<input type="text" id="nt" placeholder="Titolo">
+<input type="text" id="na" placeholder="Autore (facoltativo)">
+<input type="text" id="nh" placeholder="Nota, es. “per riflettere” (facoltativo)">
+<select id="nc"></select>
+<label class="o" style="margin:10px 0 0"><input type="checkbox" id="nr"> Segna come consigliato</label>
+<button class="add" id="add">Aggiungi libro</button>
+<div id="list" style="margin-top:14px"></div>
+<button class="rs" id="rs">Ripristina l’elenco iniziale</button>
+</details>
+</main>
+<script>
+var CATS=["Romanzi e storie","Psicologia e mente","Filosofia e saggezza","Successo e denaro","Produttività e motivazione"];
+// [categoria, titolo, autore, nota, consigliato]
+var DEF=[
+[0,"Nel mare ci sono i coccodrilli","Fabio Geda","non arrendersi mai",0],
+[0,"I baffi","Emmanuel Carrère","",0],
+[0,"Follia","Patrick McGrath","",0],
+[0,"La campana di vetro","Sylvia Plath","",0],
+[0,"Il signore delle mosche","William Golding","",0],
+[0,"Una gran voglia di vivere","Fabio Volo","",0],
+[0,"La vegetariana","Han Kang","contro l’ansia",0],
+[0,"Tre piani","Eshkol Nevo","contro l’ansia",0],
+[0,"L’amore molesto","Elena Ferrante","contro l’ansia",0],
+[0,"Tutto chiede salvezza","Daniele Mencarelli","contro l’ansia",0],
+[0,"1984","George Orwell","",1],
+[0,"Il giovane Holden","J. D. Salinger","",1],
+[0,"Se questo è un uomo","Primo Levi","",1],
+[0,"Cent’anni di solitudine","Gabriel García Márquez","",1],
+[0,"Il nome della rosa","Umberto Eco","",1],
+[0,"La coscienza di Zeno","Italo Svevo","",1],
+[0,"Il piccolo principe","Antoine de Saint-Exupéry","",1],
+[1,"L’uomo che scambiò sua moglie per un cappello","Oliver Sacks","",0],
+[1,"Intelligenza emotiva","Daniel Goleman","",0],
+[1,"Pensieri lenti e veloci","Daniel Kahneman","",0],
+[1,"L’arte di amare","Erich Fromm","",0],
+[1,"L’uomo alla ricerca di senso","Viktor Frankl","ti senti perso nella vita",0],
+[1,"Istruzioni per rendersi infelici","Paul Watzlawick","",0],
+[1,"La montagna sei tu","Brianna Wiest","ti saboti",0],
+[1,"Il potere di adesso","Eckhart Tolle","sei un overthinker maniacale",0],
+[1,"L’arte di correre","Haruki Murakami","contro l’ansia",0],
+[1,"Flow","Mihály Csíkszentmihályi","",1],
+[1,"Quando Nietzsche pianse","Irvin Yalom","",1],
+[2,"L’arte della guerra","Sun Tzu","affronta la vita con saggezza",0],
+[2,"Siddhartha","Hermann Hesse","scopri te stesso",0],
+[2,"Pensieri","Marco Aurelio","",0],
+[2,"Lettere a Lucilio","Seneca","",0],
+[2,"La vita felice","Seneca","per riflettere",0],
+[2,"Pensaci ancora","","per riflettere",0],
+[2,"L’arte di essere felici","","per riflettere",0],
+[2,"Elogio dell’ignoranza e dell’errore","Gianrico Carofiglio","per riflettere",0],
+[2,"Intellettuali","Zygmunt Bauman","per riflettere",0],
+[2,"Le lezioni della storia","Will e Ariel Durant","per capire il mondo",0],
+[2,"Antifragile","Nassim Nicholas Taleb","",0],
+[2,"Il cigno nero","Nassim Nicholas Taleb","",0],
+[2,"Sapiens","Yuval Noah Harari","per capire il mondo",1],
+[2,"Il mondo di Sofia","Jostein Gaarder","",1],
+[3,"Le 48 leggi del potere","Robert Greene","",0],
+[3,"Pensa e arricchisci te stesso","Napoleon Hill","",0],
+[3,"Padre ricco padre povero","Robert Kiyosaki","",0],
+[3,"Le 7 regole per avere successo","Stephen Covey","",0],
+[3,"Come trattare gli altri e farseli amici","Dale Carnegie","hai problemi con altre persone",0],
+[3,"Il monaco che vendette la sua Ferrari","Robin Sharma","",0],
+[3,"L’uomo più ricco di Babilonia","George S. Clason","",1],
+[3,"Le armi della persuasione","Robert Cialdini","",1],
+[4,"Atomic Habits","James Clear","",0],
+[4,"La sottile arte di fare quello che ti pare","Mark Manson","",0],
+[4,"Deep Work","Cal Newport","non riesci a concentrarti senza distrarti",0],
+[4,"Essentialism","Greg McKeown","hai molto da fare ma non sei efficace",0],
+[4,"Niente può fermarti","David Goggins","ti arrendi quando le cose si fanno difficili",0],
+[4,"La guerra dell’arte","Steven Pressfield","se sei senza motivazione",0],
+[4,"Never Finished","David Goggins","se sei senza motivazione",0],
+[4,"When","Daniel Pink","se sei senza motivazione",0],
+[4,"Grit","Angela Duckworth","",1]
+].map(function(x){return{c:CATS[x[0]],t:x[1],a:x[2],h:x[3],r:x[4]}});
+
+var KEY="libri-v1",B;
+function load(){try{var s=localStorage.getItem(KEY);if(s){B=JSON.parse(s);return}}catch(e){}B=JSON.parse(JSON.stringify(DEF))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(B))}catch(e){}}
+load();
+
+var cur="Tutte",bag=[],last=null,rs=0;
+var $=function(i){return document.getElementById(i)};
+function cats(){var c=CATS.slice();B.forEach(function(b){if(c.indexOf(b.c)<0)c.push(b.c)});return c}
+function chips(){var g=$("g");g.innerHTML="";["Tutte"].concat(cats()).forEach(function(n){var b=document.createElement("button");b.textContent=n;if(n===cur)b.className="on";b.onclick=function(){cur=n;bag=[];chips();count();manage()};g.appendChild(b)});
+ var s=$("nc");var v=s.value;s.innerHTML="";cats().forEach(function(n){var o=document.createElement("option");o.textContent=n;s.appendChild(o)});if(v)s.value=v}
+var TAGS={"Nel mare ci sono i coccodrilli":"coraggio resilienza speranza","La campana di vetro":"malessere identità","Una gran voglia di vivere":"felicità leggerezza amore","Intelligenza emotiva":"emozioni relazioni autocontrollo","L’arte di amare":"amore relazioni","L’uomo alla ricerca di senso":"senso scopo resilienza smarrimento","Istruzioni per rendersi infelici":"felicità mente","La montagna sei tu":"autostima cambiamento autosabotaggio","Il potere di adesso":"ansia stress overthinking presente pace","L’arte di correre":"ansia stress sport","Flow":"concentrazione felicità","Quando Nietzsche pianse":"relazioni","L’arte della guerra":"strategia saggezza","Siddhartha":"sé crescita spiritualità pace","Pensieri":"stoicismo calma","Lettere a Lucilio":"stoicismo calma","La vita felice":"felicità stoicismo","Le 48 leggi del potere":"potere relazioni","Pensa e arricchisci te stesso":"soldi mentalità","Padre ricco padre povero":"soldi finanza","Le 7 regole per avere successo":"abitudini successo","Come trattare gli altri e farseli amici":"relazioni comunicazione amicizia","Il monaco che vendette la sua Ferrari":"stress equilibrio felicità","L’uomo più ricco di Babilonia":"soldi risparmio","Atomic Habits":"abitudini disciplina costanza","La sottile arte di fare quello che ti pare":"stress ansia pensare meno","Deep Work":"concentrazione distrazione focus","Essentialism":"stress priorità","Niente può fermarti":"disciplina motivazione coraggio","La guerra dell’arte":"motivazione procrastinazione","Never Finished":"motivazione disciplina","When":"produttività tempo","Grit":"perseveranza motivazione"};
+var SYN=[["ansi","panic","stress","preoccup","agita","nervos","overthink"],["motiva","svoglia","pigriz","procrastin","disciplin","costanz","perseveran"],["sold","denar","ricch","finanz","risparm"],["felic","trist","infelic","gioia","serenit","pace"],["concentr","distra","focus","attenz","produttiv"],["amor","relazion","amici","comunic","solitud"],["coraggi","paura","arrend","resilien","difficolt","speranz"],["senso","smarri","scopo","vuoto","identit"]];
+function terms(){var q=$("q").value.toLowerCase().trim(),t=[];q.split(/\s+/).forEach(function(w){if(w.length<3)return;t.push(w);SYN.forEach(function(g){if(g.some(function(s){return w.indexOf(s)>=0||s.indexOf(w)>=0}))t=t.concat(g)})});return t.length?t:null}
+function match(b,t){if(!t)return true;var h=(b.t+" "+b.a+" "+b.h+" "+b.c+" "+(TAGS[b.t]||"")).toLowerCase();return t.some(function(x){return h.indexOf(x)>=0})}
+function pool(){var t=terms();return B.filter(function(b){return(cur==="Tutte"||b.c===cur)&&(!$("onlyRec").checked||b.r)&&match(b,t)})}
+function count(){$("n").textContent=pool().length+" libri in questa lista"}
+$("onlyRec").onchange=function(){bag=[];count()};
+$("q").oninput=function(){bag=[];count()};
+function pick(){
+ var p=pool();
+ if(!p.length){$("r").innerHTML="";var d=document.createElement("div");d.className="a";d.textContent="Nessun libro in questa lista.";$("r").appendChild(d);return}
+ if(!bag.length){bag=p.slice().sort(function(){return Math.random()-.5});if(bag.length>1&&bag[bag.length-1]===last)bag.reverse()}
+ var b=bag.pop();last=b;var r=$("r");r.innerHTML="";
+ function add(c,t){var d=document.createElement("div");d.className=c;d.textContent=t;r.appendChild(d)}
+ add("k",b.c);add("t",b.t);if(b.a)add("a",b.a);if(b.h)add("h","“"+b.h+"”");if(b.r)add("b","★ Consigliato");
+ var l=$("lk");l.href="https://www.google.com/search?q="+encodeURIComponent(b.t+" "+b.a+" libro");l.className="lk v";
+}
+$("go").onclick=pick;
+function manage(){
+ var L=$("list");L.innerHTML="";
+ B.forEach(function(b,i){if(cur!=="Tutte"&&b.c!==cur)return;
+  var d=document.createElement("div");d.className="li";
+  var s=document.createElement("span");s.textContent=b.t+(b.r?" ★":"");var m=document.createElement("small");m.textContent=" "+(b.a||"");s.appendChild(m);
+  var x=document.createElement("button");x.textContent="✕";x.setAttribute("aria-label","Elimina");
+  x.onclick=function(){B.splice(i,1);save();bag=[];chips();count();manage()};
+  d.appendChild(s);d.appendChild(x);L.appendChild(d)});
+}
+$("add").onclick=function(){
+ var t=$("nt").value.trim();if(!t)return;
+ B.push({c:$("nc").value,t:t,a:$("na").value.trim(),h:$("nh").value.trim(),r:$("nr").checked?1:0});
+ save();["nt","na","nh"].forEach(function(i){$(i).value=""});$("nr").checked=false;bag=[];chips();count();manage();
+};
+$("rs").onclick=function(){
+ if(!rs){rs=1;$("rs").textContent="Tocca ancora per confermare";setTimeout(function(){rs=0;$("rs").textContent="Ripristina l’elenco iniziale"},3000);return}
+ rs=0;$("rs").textContent="Ripristina l’elenco iniziale";B=JSON.parse(JSON.stringify(DEF));save();bag=[];cur="Tutte";chips();count();manage();
+};
+chips();count();manage();
+</script>
+</body>
+</html>
